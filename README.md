@@ -5,6 +5,7 @@
 - `./lp check` tells you whether your answer is **right or wrong**.
 - The answers are **not in this repo** (or its history). Only salted one-way hashes of the expected results are stored, so you can't peek, even by browsing the files.
 - **Hints** start at the intermediate level. Each one is a small nudge, not the solution. Basic questions have no hints.
+- Practise in the **terminal** (`./lp ...`) or in a **browser app** (`./lp gui`). Both use the same answers and progress.
 
 Every exercise runs against a realistic practice dataset in `sandbox/`: web and app logs, an SSH auth log, a server inventory, `/etc/passwd`, configs, a small code project, archives and files with nasty names.
 
@@ -20,6 +21,28 @@ nano answers/b01.sh  # write your command(s) there (any editor)
 ./lp check b01       # ✔ Correct!  or  ✘ Not quite.
 ```
 
+## Browser app
+
+```bash
+./lp gui
+```
+
+This opens the practice app in your browser:
+- **Disk-shelf progress bar:** one drive bay per question; its LED turns green when you solve it. Click a bay to jump to that question.
+- **Answer editor:** with **Run**, **Check answer** and **Show hint** buttons.
+- **Try commands console:** runs your experiments in a scratch copy of the sandbox.
+
+Shortcuts: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> checks, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> runs, <kbd>Ctrl</kbd>+<kbd>S</kbd> saves.
+Your answers are the same `answers/*.sh` files the terminal uses, so you can switch between the two whenever you like.
+
+- **Security:** the app listens on `127.0.0.1` only, and every request needs the private key in the link that `./lp gui` prints.
+- **On a remote server over SSH**, forward the port from your laptop, then open the printed link in your laptop's browser:
+  ```bash
+  ssh -L 8765:127.0.0.1:8765 you@your-server
+  cd linux-practice && ./lp gui
+  ```
+- **Options:** `--port 9000` uses a different port, `--no-browser` doesn't try to open a browser, and Ctrl+C stops the app.
+
 **Requirements:** Linux with `bash`, the usual GNU tools (coreutils, findutils, grep, sed, awk, tar, gzip) and Python 3.7+.
 Ubuntu, Debian and WSL work out of the box. On macOS, use a Linux VM or container, because the BSD tools behave differently.
 
@@ -27,6 +50,7 @@ Ubuntu, Debian and WSL work out of the box. On macOS, use a Linux VM or containe
 
 | Command | What it does |
 |---|---|
+| `./lp gui` | Open the browser app (see above) |
 | `./lp list [level]` | All questions with status: ✔ solved, ✘ not yet right, · not tried, 💡 hint used |
 | `./lp show ID` | Print a question |
 | `./lp next` | Show the next unsolved question |
@@ -77,4 +101,5 @@ questions/<level>/ question texts
 answers/           your answers, one file per question (start here)
 sandbox/           practice data the exercises run against
 .lp/checks.dat     hashed expected results, hints and test setup
+.lp/gui.html       the browser app (a single offline HTML file)
 ```

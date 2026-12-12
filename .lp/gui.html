@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux Practice</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #2a0d22;        /* aubergine, like the Ubuntu terminal */
+  --panel: #35112c;
+  --panel-2: #42183a;
+  --line: #5b2a4e;
+  --text: #f6ecf2;
+  --muted: #c7abbc;
+  --faint: #9a7690;
+  --accent: #f27a43;
+  --accent-ink: #2a0d22;
+  --pass: #86e29b;
+  --fail: #ff8197;
+  --hint: #f6c85f;
+  --code-bg: #230a1c;
+  --off: #66425c;
+  --sans: "Ubuntu", "Ubuntu Sans", "Segoe UI", "Noto Sans", system-ui, sans-serif;
+  --mono: "Ubuntu Mono", "Ubuntu Sans Mono", "Cascadia Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #f5eff3;
+    --panel: #ffffff;
+    --panel-2: #fbf6f9;
+    --line: #e2d2dc;
+    --text: #2a0d22;
+    --muted: #6c4b62;
+    --faint: #98798e;
+    --accent: #c2501b;
+    --accent-ink: #ffffff;
+    --pass: #1a874a;
+    --fail: #c12647;
+    --hint: #946400;
+    --code-bg: #f8f0f5;
+    --off: #d8c6d2;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--text);
+  font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* ---------- top bar with the disk-shelf progress ---------- */
+.top {
+  display: flex; align-items: center; gap: 22px;
+  padding: 10px 20px; border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; white-space: nowrap; }
+.mark {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px;
+  background: var(--accent); color: var(--accent-ink); font: 700 14px/1 var(--mono);
+}
+.shelf { display: flex; gap: 12px; flex: 1; min-width: 0; overflow-x: auto; padding: 2px 2px 4px; }
+.tray { display: flex; flex-direction: column; gap: 3px; }
+.tray-label { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); padding: 0 2px; }
+.bays {
+  display: flex; gap: 3px; padding: 4px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 5px;
+}
+.bay {
+  position: relative; width: 15px; height: 26px; padding: 0; cursor: pointer;
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 2px;
+}
+.bay::before {               /* drive handle */
+  content: ""; position: absolute; left: 3px; right: 3px; top: 4px; height: 2px;
+  border-radius: 1px; background: var(--line);
+}
+.bay::after {                /* status LED */
+  content: ""; position: absolute; left: 50%; bottom: 4px; width: 5px; height: 5px;
+  margin-left: -2.5px; border-radius: 50%; background: var(--off);
+}
+.bay.hint::before { background: var(--hint); }
+.bay.pass::after { background: var(--pass); box-shadow: 0 0 6px var(--pass); }
+.bay.fail::after { background: var(--fail); }
+.bay:hover { border-color: var(--faint); }
+.bay.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.bay.lit::after { animation: lit 1.4s ease-out; }
+@keyframes lit {
+  0% { transform: scale(2.6); box-shadow: 0 0 18px 5px var(--pass); }
+  100% { transform: scale(1); box-shadow: 0 0 6px var(--pass); }
+}
+.score { white-space: nowrap; color: var(--muted); font-size: 14px; }
+.score b { color: var(--text); font-size: 22px; font-weight: 700; margin-right: 2px; }
+#jump { display: none; max-width: 100%; padding: 6px 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+
+.notice {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 8px 20px; background: var(--panel-2); border-bottom: 1px solid var(--hint); color: var(--hint); font-size: 14px;
+}
+
+/* ---------- three columns ---------- */
+.app { flex: 1; min-height: 0; display: grid; grid-template-columns: 270px minmax(0, 1fr) minmax(0, 1fr); }
+.main { display: contents; }
+.side { overflow-y: auto; padding: 8px 10px 24px; border-right: 1px solid var(--line); }
+.question { overflow-y: auto; padding: 26px 30px 40px; border-right: 1px solid var(--line); }
+.work { overflow-y: auto; padding: 22px 24px 40px; display: flex; flex-direction: column; gap: 12px; }
+
+.level h2 {
+  display: flex; justify-content: space-between; margin: 16px 8px 6px;
+  font-size: 13px; font-weight: 600; color: var(--muted);
+}
+.item {
+  display: grid; grid-template-columns: 8px 30px minmax(0, 1fr); align-items: center; gap: 9px;
+  width: 100%; padding: 6px 8px; border: 0; border-radius: 6px; background: none;
+  text-align: left; cursor: pointer;
+}
+.item:hover { background: var(--panel); }
+.item.current { background: var(--panel-2); box-shadow: inset 3px 0 0 var(--accent); }
+.led { width: 8px; height: 8px; border-radius: 50%; background: var(--off); }
+.led.pass { background: var(--pass); }
+.led.fail { background: var(--fail); }
+.item .id { font: 14px var(--mono); color: var(--muted); }
+.item .t { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- question ---------- */
+.meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: 14px; }
+.qid { font: 700 16px var(--mono); color: var(--accent); }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 1px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; }
+h1 { margin: 6px 0 18px; font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
+.body { max-width: 68ch; }
+.body p { margin: 0 0 12px; }
+.body ul { margin: 0 0 12px; padding-left: 20px; }
+.body li { margin-bottom: 4px; }
+.body hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0 12px; }
+.body .note { color: var(--muted); font-size: 14px; }
+code, .body code {
+  font-family: var(--mono); font-size: 0.95em; padding: 0 5px;
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: 4px;
+}
+pre {
+  margin: 0 0 14px; padding: 10px 12px; overflow-x: auto;
+  font: 14px/1.45 var(--mono); white-space: pre;
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px;
+}
+pre code { padding: 0; border: 0; background: none; }
+table { border-collapse: collapse; margin: 0 0 14px; font-size: 14px; }
+th, td { border: 1px solid var(--line); padding: 5px 10px; text-align: left; vertical-align: top; }
+th { background: var(--panel); }
+.hintbox {
+  max-width: 68ch; margin: 6px 0 0; padding: 10px 14px;
+  border: 1px solid var(--hint); border-left-width: 4px; border-radius: 6px; background: var(--panel);
+}
+.hintbox b { color: var(--hint); }
+
+.console { margin-top: 30px; border: 1px solid var(--line); border-radius: 8px; background: var(--code-bg); max-width: 80ch; }
+.console-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.console-head h3 { margin: 0; font-size: 15px; }
+.console-head p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.console-log { max-height: 300px; overflow: auto; padding: 8px 12px; font: 14px/1.45 var(--mono); }
+.console-log:empty::before { content: "Output appears here."; color: var(--faint); font-family: var(--sans); font-size: 13px; }
+.entry { margin-bottom: 8px; }
+.entry .c { color: var(--accent); white-space: pre-wrap; }
+.entry pre { margin: 2px 0 0; padding: 0; border: 0; background: none; white-space: pre-wrap; word-break: break-word; }
+.entry .e { color: var(--fail); }
+.entry .rc { color: var(--faint); font-size: 12px; }
+.console-in { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--line); }
+.console-in label { color: var(--accent); font-family: var(--mono); }
+.console-in input { flex: 1; min-width: 0; padding: 4px 0; background: transparent; border: 0; font: 14px var(--mono); }
+.console-in input:focus { outline: none; }
+.console-in:focus-within { box-shadow: inset 0 0 0 1px var(--accent); border-radius: 0 0 8px 8px; }
+
+/* ---------- answer editor ---------- */
+.file { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.file .path { font-family: var(--mono); font-size: 15px; }
+.savestate { font-size: 13px; color: var(--muted); }
+.savestate.dirty { color: var(--hint); }
+.editor {
+  width: 100%; min-height: 260px; resize: vertical; padding: 12px 14px;
+  font: 15px/1.5 var(--mono); tab-size: 2;
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px;
+}
+.editor:focus { outline: none; border-color: var(--accent); }
+.tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn {
+  padding: 7px 15px; cursor: pointer; font-weight: 600; white-space: nowrap;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+}
+.btn:hover:not(:disabled) { border-color: var(--faint); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.small { padding: 3px 10px; font-size: 13px; font-weight: 500; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.keys { margin-left: auto; font-size: 13px; color: var(--faint); }
+kbd { font: 12px var(--mono); padding: 0 4px; border: 1px solid var(--line); border-radius: 3px; }
+
+.results { min-height: 80px; }
+.results .empty { color: var(--muted); font-size: 14px; margin: 4px 0; }
+.banner { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 14px; border: 1px solid; border-radius: 8px; margin-bottom: 12px; background: var(--panel); }
+.banner strong { font-size: 17px; }
+.banner.pass { border-color: var(--pass); }
+.banner.pass strong { color: var(--pass); }
+.banner.fail { border-color: var(--fail); }
+.banner.fail strong { color: var(--fail); }
+.banner.warn { border-color: var(--hint); }
+.banner .btn { margin-left: auto; }
+.run { margin-bottom: 14px; }
+.cmdline { font: 14px var(--mono); color: var(--accent); margin-bottom: 4px; }
+.lbl { font-size: 13px; color: var(--muted); margin: 6px 0 3px; }
+pre.stderr { color: var(--fail); }
+.none { color: var(--faint); font-family: var(--sans); font-size: 13px; }
+.rcline { font-size: 13px; color: var(--muted); margin-top: -8px; }
+.rcline.bad { color: var(--fail); }
+.working { color: var(--muted); }
+
+#nokey { max-width: 560px; margin: 12vh auto; padding: 24px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 1400px) {
+  .bay { width: 12px; }
+  .bays { gap: 2px; }
+}
+@media (max-width: 1199px) {
+  .top { flex-wrap: wrap; row-gap: 8px; }
+  .shelf { order: 3; flex-basis: 100%; }
+  .bay { width: 14px; }
+  .bays { gap: 3px; }
+  .app { grid-template-columns: 250px minmax(0, 1fr); }
+  .main { display: block; overflow-y: auto; }
+  .question, .work { overflow: visible; border-right: 0; }
+  .work { border-top: 1px solid var(--line); }
+}
+@media (max-width: 760px) {
+  body { height: auto; }
+  .top { flex-wrap: wrap; gap: 10px 16px; padding: 10px 14px; }
+  .shelf { flex-wrap: wrap; overflow: visible; gap: 8px 12px; }
+  .bay { width: 10px; height: 22px; }
+  .bays { gap: 2px; padding: 3px; }
+  #jump { display: block; order: 4; flex-basis: 100%; }
+  .app { display: block; }
+  .side { display: none; }
+  .main { overflow: visible; }
+  .question, .work { padding: 18px 16px 28px; }
+  h1 { font-size: 23px; }
+  .keys { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bay.lit::after { animation: none; }
+}
+</style>
+</head>
+<body>
+<div id="nokey" hidden>
+  <h1>Open this from your terminal</h1>
+  <p>Start Linux Practice with <code>./lp gui</code> and open the link it prints. The link carries a private key, so other websites can't run commands on your machine through this page.</p>
+</div>
+
+<header class="top" id="top">
+  <div class="brand"><span class="mark" aria-hidden="true">$_</span>Linux Practice</div>
+  <nav class="shelf" id="shelf" aria-label="Questions by level"></nav>
+  <div class="score" id="score"></div>
+  <select id="jump" aria-label="Choose a question"></select>
+</header>
+<div class="notice" id="sandboxNotice" hidden>
+  The sandbox/ folder has been changed, so results may be wrong.
+  <button class="btn small" id="restoreBtn">Restore sandbox</button>
+</div>
+
+<div class="app" id="app">
+  <aside class="side" id="side" aria-label="Question list"></aside>
+  <div class="main">
+    <main class="question">
+      <div class="meta">
+        <span class="qid" id="qid"></span>
+        <span id="qlevel"></span>
+        <span class="pill" id="qstatus"></span>
+      </div>
+      <h1 id="qtitle">Loading…</h1>
+      <div class="body" id="qbody"></div>
+      <div class="hintbox" id="hintbox" hidden></div>
+
+      <section class="console" aria-labelledby="consoleTitle">
+        <div class="console-head">
+          <div>
+            <h3 id="consoleTitle">Try commands</h3>
+            <p>Runs in a scratch copy of the sandbox. Changes stay until you reset it.</p>
+          </div>
+          <button class="btn small" id="resetScratch">Reset copy</button>
+        </div>
+        <div class="console-log" id="log" aria-live="polite"></div>
+        <form class="console-in" id="tryForm">
+          <label for="tryInput">$</label>
+          <input id="tryInput" autocomplete="off" spellcheck="false" placeholder="ls -la logs">
+          <button class="btn small" type="submit">Run</button>
+        </form>
+      </section>
+    </main>
+
+    <section class="work" aria-label="Your answer">
+      <div class="file">
+        <span class="path" id="path"></span>
+        <span><span class="savestate" id="savestate"></span> <button class="btn small" id="saveBtn">Save</button></span>
+      </div>
+      <textarea class="editor" id="editor" spellcheck="false" wrap="off" aria-label="Your answer"></textarea>
+      <div class="tools">
+        <button class="btn" id="runBtn">Run</button>
+        <button class="btn primary" id="checkBtn">Check answer</button>
+        <button class="btn" id="hintBtn">Show hint</button>
+        <span class="keys"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> check &nbsp; <kbd>Ctrl</kbd>+<kbd>S</kbd> save</span>
+      </div>
+      <div class="results" id="results" aria-live="polite"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const LEVEL = { basic: "Basic", intermediate: "Intermediate", advanced: "Advanced", expert: "Expert" };
+const STATUS = { pass: "Solved", fail: "Not yet right", new: "Not tried" };
+const KEY = new URLSearchParams(location.search).get("key");
+const S = { qs: [], levels: [], cur: null, saved: "", busy: false, logs: {}, hist: [], histPos: 0 };
+const editor = $("#editor");
+
+async function api(path, body = {}) {
+  const r = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-LP-Key": KEY || "" },
+    body: JSON.stringify(body),
+  });
+  let data;
+  try { data = await r.json(); } catch { data = { error: "The server sent an unreadable reply." }; }
+  if (!r.ok) throw new Error(data.error || "Request failed (" + r.status + ")");
+  return data;
+}
+
+/* ---------- tiny markdown renderer for the question files ---------- */
+function inline(s) {
+  return s.split(/(`[^`]*`)/g).map((part) => {
+    if (part.length > 1 && part.startsWith("`") && part.endsWith("`")) return "<code>" + esc(part.slice(1, -1)) + "</code>";
+    return esc(part)
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?![*\w])/g, "$1<em>$2</em>");
+  }).join("");
+}
+function md(src) {
+  const lines = src.replace(/\r/g, "").split("\n");
+  while (lines.length && (/^# /.test(lines[0]) || /^\*\*Level:\*\*/.test(lines[0]) || lines[0].trim() === "")) lines.shift();
+  let html = "", i = 0;
+  const special = (l) => /^(```|#{1,3} |- |\||---+\s*$)/.test(l);
+  while (i < lines.length) {
+    const l = lines[i];
+    if (l.startsWith("```")) {
+      const code = []; i++;
+      while (i < lines.length && !lines[i].startsWith("```")) code.push(lines[i++]);
+      i++;
+      html += "<pre>" + esc(code.join("\n")) + "</pre>";
+    } else if (/^#{1,3} /.test(l)) {
+      const n = l.match(/^#+/)[0].length + 1;
+      html += `<h${n}>${inline(l.replace(/^#+ /, ""))}</h${n}>`; i++;
+    } else if (/^---+\s*$/.test(l)) {
+      html += "<hr>"; i++;
+    } else if (l.startsWith("|")) {
+      const rows = [];
+      while (i < lines.length && lines[i].startsWith("|")) rows.push(lines[i++]);
+      const cells = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      const body = rows.filter((r, k) => !(k === 1 && /^\|[\s:|-]+\|?$/.test(r.trim())));
+      html += "<table><thead><tr>" + cells(body[0]).map((c) => "<th>" + inline(c) + "</th>").join("") + "</tr></thead><tbody>" +
+        body.slice(1).map((r) => "<tr>" + cells(r).map((c) => "<td>" + inline(c) + "</td>").join("") + "</tr>").join("") + "</tbody></table>";
+    } else if (l.startsWith("- ")) {
+      html += "<ul>";
+      while (i < lines.length && lines[i].startsWith("- ")) html += "<li>" + inline(lines[i++].slice(2)) + "</li>";
+      html += "</ul>";
+    } else if (l.trim() === "") {
+      i++;
+    } else {
+      const para = [];
+      while (i < lines.length && lines[i].trim() !== "" && !special(lines[i])) para.push(lines[i++]);
+      const text = para.join(" ");
+      const note = text.match(/^\*([^*].*[^*])\*$/);
+      html += note ? `<p class="note">${inline(note[1])}</p>` : `<p>${inline(text)}</p>`;
+    }
+  }
+  return html;
+}
+
+/* ---------- navigation: shelf, list, mobile picker ---------- */
+function renderNav() {
+  const shelf = $("#shelf"), side = $("#side"), jump = $("#jump");
+  const keepScroll = side.scrollTop;
+  shelf.innerHTML = ""; side.innerHTML = ""; jump.innerHTML = "";
+  let solved = 0;
+  for (const lv of S.levels) {
+    const qs = S.qs.filter((q) => q.level === lv);
+    const done = qs.filter((q) => q.status === "pass").length;
+    solved += done;
+
+    const tray = document.createElement("div");
+    tray.className = "tray";
+    tray.innerHTML = `<div class="tray-label"><span>${LEVEL[lv]}</span><span>${done}/${qs.length}</span></div>`;
+    const bays = document.createElement("div");
+    bays.className = "bays";
+
+    const group = document.createElement("section");
+    group.className = "level";
+    group.innerHTML = `<h2><span>${LEVEL[lv]}</span><span>${done} of ${qs.length}</span></h2>`;
+
+    const og = document.createElement("optgroup");
+    og.label = LEVEL[lv];
+
+    for (const q of qs) {
+      const isCur = S.cur && S.cur.id === q.id;
+      const label = `${q.id.toUpperCase()} ${q.title}: ${STATUS[q.status]}${q.hint_used ? ", hint used" : ""}`;
+
+      const b = document.createElement("button");
+      b.className = `bay ${q.status}${q.hint_used ? " hint" : ""}${isCur ? " current" : ""}`;
+      b.dataset.id = q.id;
+      b.title = label;
+      b.setAttribute("aria-label", label);
+      b.onclick = () => openQ(q.id);
+      bays.appendChild(b);
+
+      const it = document.createElement("button");
+      it.className = "item" + (isCur ? " current" : "");
+      it.innerHTML = `<span class="led ${q.status}"></span><span class="id">${q.id}</span><span class="t">${esc(q.title)}</span>`;
+      it.title = label;
+      if (isCur) it.setAttribute("aria-current", "true");
+      it.onclick = () => openQ(q.id);
+      group.appendChild(it);
+
+      const o = document.createElement("option");
+      o.value = q.id;
+      o.textContent = `${q.status === "pass" ? "✔ " : ""}${q.id}  ${q.title}`;
+      if (isCur) o.selected = true;
+      og.appendChild(o);
+    }
+    tray.appendChild(bays);
+    shelf.appendChild(tray);
+    side.appendChild(group);
+    jump.appendChild(og);
+  }
+  side.scrollTop = keepScroll;
+  $("#score").innerHTML = `<b>${solved}</b> of ${S.qs.length} solved`;
+}
+
+async function refreshState() {
+  const st = await api("/api/state");
+  S.qs = st.questions;
+  S.levels = st.levels;
+  $("#sandboxNotice").hidden = st.sandbox_ok;
+  renderNav();
+}
+
+/* ---------- open a question ---------- */
+const dirty = () => S.cur && editor.value !== S.saved;
+function updateDirty() {
+  const el = $("#savestate");
+  el.textContent = dirty() ? "Unsaved changes" : "Saved";
+  el.classList.toggle("dirty", !!dirty());
+}
+
+async function openQ(id) {
+  if (S.busy) return;
+  if (dirty()) { try { await save(); } catch (e) { /* keep going */ } }
+  let q;
+  try { q = await api("/api/question", { id }); } catch (e) { return showError(e); }
+  S.cur = q;
+  S.saved = q.answer;
+  $("#qid").textContent = q.id.toUpperCase();
+  $("#qlevel").textContent = LEVEL[q.level];
+  setStatusPill(q.status);
+  $("#qtitle").textContent = q.title;
+  $("#qbody").innerHTML = md(q.markdown);
+  showHint();
+  $("#path").textContent = `answers/${q.id}.sh`;
+  editor.value = q.answer;
+  updateDirty();
+  const hb = $("#hintBtn");
+  hb.disabled = !q.hints;
+  hb.textContent = q.hints ? "Show hint" : "Hints from Intermediate";
+  hb.title = q.hints ? "A small nudge, not the answer" : "Basic questions have no hints";
+  $("#results").innerHTML = `<p class="empty">Run shows what your answer prints. Check answer tells you if it's right.</p>`;
+  renderLog();
+  history.replaceState(null, "", "?key=" + encodeURIComponent(KEY) + "#" + q.id);
+  document.title = `${q.id.toUpperCase()} ${q.title} - Linux Practice`;
+  renderNav();
+  document.querySelector(".question").scrollTop = 0;
+  const item = document.querySelector(".item.current");
+  if (item) item.scrollIntoView({ block: "nearest" });
+}
+
+function setStatusPill(status) {
+  $("#qstatus").innerHTML = `<span class="led ${status}"></span>${STATUS[status]}`;
+}
+function showHint() {
+  const box = $("#hintbox");
+  box.hidden = !S.cur.hint;
+  if (S.cur.hint) box.innerHTML = "<b>Hint</b> " + inline(S.cur.hint);
+}
+function showError(e) {
+  $("#results").innerHTML = `<div class="banner warn"><strong>Something went wrong.</strong> ${esc(e.message)}</div>`;
+}
+
+/* ---------- save, run, check, hint ---------- */
+async function save() {
+  const code = editor.value;
+  await api("/api/save", { id: S.cur.id, code });
+  S.saved = code;
+  updateDirty();
+}
+
+function setBusy(on, msg) {
+  S.busy = on;
+  for (const b of ["#runBtn", "#checkBtn", "#saveBtn"]) $(b).disabled = on;
+  if (on) $("#results").innerHTML = `<p class="working">${msg}</p>`;
+}
+
+const shq = (a) => (/^[\w@%+=:,./-]+$/.test(a) ? a : "'" + a.replace(/'/g, "'\\''") + "'");
+
+async function run() {
+  if (S.busy || !S.cur) return;
+  const code = editor.value;
+  setBusy(true, "Running your answer in a fresh copy of the sandbox…");
+  try {
+    const r = await api("/api/run", { id: S.cur.id, code });
+    S.saved = code; updateDirty();
+    if (r.empty) return emptyAnswer();
+    let html = "";
+    for (const x of r.runs) {
+      html += `<div class="run"><div class="cmdline">$ bash answers/${S.cur.id}.sh ${esc(x.args.map(shq).join(" "))}</div>`;
+      if (x.stdin !== null && x.stdin !== undefined) html += `<div class="lbl">Input on stdin</div><pre>${esc(x.stdin)}</pre>`;
+      html += `<pre>${x.out ? esc(x.out) : '<span class="none">(printed nothing)</span>'}</pre>`;
+      if (x.err) html += `<div class="lbl">stderr</div><pre class="stderr">${esc(x.err)}</pre>`;
+      html += `<div class="rcline${x.rc === 0 ? "" : " bad"}">exit code ${x.rc}</div></div>`;
+    }
+    if (r.probe !== null) {
+      html += `<div class="lbl">What the checker looks at after your answer ran</div><pre>${r.probe ? esc(r.probe) : '<span class="none">(nothing)</span>'}</pre>`;
+    }
+    $("#results").innerHTML = html;
+  } catch (e) { showError(e); } finally { setBusy(false); }
+}
+
+function emptyAnswer() {
+  $("#results").innerHTML = `<div class="banner warn"><strong>No commands yet.</strong> Write your answer in the editor, below the comment lines.</div>`;
+}
+
+async function check() {
+  if (S.busy || !S.cur) return;
+  const code = editor.value, id = S.cur.id;
+  setBusy(true, "Checking your answer in a fresh copy of the sandbox…");
+  try {
+    const r = await api("/api/check", { id, code });
+    S.saved = code; updateDirty();
+    if (r.empty) return emptyAnswer();
+    const q = S.qs.find((x) => x.id === id);
+    q.status = r.ok ? "pass" : "fail";
+    S.cur.status = q.status;
+    setStatusPill(q.status);
+    renderNav();
+    if (r.ok) {
+      const bay = document.querySelector(`.bay[data-id="${id}"]`);
+      if (bay) { bay.classList.add("lit"); setTimeout(() => bay.classList.remove("lit"), 1500); }
+      const nxt = nextUnsolved(id);
+      $("#results").innerHTML = `<div class="banner pass"><strong>Correct!</strong>` +
+        (nxt ? `<span>${esc(nxt.id.toUpperCase())} is next.</span><button class="btn primary" id="nextBtn">Next question</button>`
+             : `<span>Every question is solved. Impressive.</span>`) + `</div>`;
+      if (nxt) $("#nextBtn").onclick = () => openQ(nxt.id);
+    } else {
+      let html = `<div class="banner fail"><strong>Not quite.</strong><span>Use Run to see exactly what your answer prints.</span></div>`;
+      if (r.stderr) html += `<div class="lbl">Your answer wrote this to stderr</div><pre class="stderr">${esc(r.stderr)}</pre>`;
+      $("#results").innerHTML = html;
+    }
+  } catch (e) { showError(e); } finally { setBusy(false); }
+}
+
+function nextUnsolved(fromId) {
+  const i = S.qs.findIndex((q) => q.id === fromId);
+  const order = S.qs.slice(i + 1).concat(S.qs.slice(0, i));
+  return order.find((q) => q.status !== "pass");
+}
+
+async function hint() {
+  if (!S.cur || !S.cur.hints) return;
+  if (!S.cur.hint && !confirm(`Show the hint for ${S.cur.id.toUpperCase()}? It's noted in your progress.`)) return;
+  try {
+    const r = await api("/api/hint", { id: S.cur.id });
+    S.cur.hint = r.hint;
+    const q = S.qs.find((x) => x.id === S.cur.id);
+    q.hint_used = true;
+    showHint();
+    renderNav();
+  } catch (e) { showError(e); }
+}
+
+/* ---------- scratch console ---------- */
+function renderLog() {
+  const log = $("#log");
+  const items = S.logs[S.cur.id] || [];
+  log.innerHTML = items.map((x) =>
+    `<div class="entry"><div class="c">$ ${esc(x.cmd)}</div>` +
+    (x.pending ? `<pre class="none">running…</pre>` :
+      (x.out ? `<pre>${esc(x.out)}</pre>` : "") +
+      (x.err ? `<pre class="e">${esc(x.err)}</pre>` : "") +
+      (x.rc ? `<div class="rc">exit code ${x.rc}</div>` : "")) +
+    `</div>`).join("");
+  log.scrollTop = log.scrollHeight;
+}
+
+async function tryCmd(cmd) {
+  const id = S.cur.id;
+  const list = (S.logs[id] = S.logs[id] || []);
+  const entry = { cmd, pending: true };
+  list.push(entry);
+  renderLog();
+  try {
+    const r = await api("/api/try", { id, cmd });
+    Object.assign(entry, { pending: false, out: r.out, err: r.err, rc: r.rc });
+  } catch (e) {
+    Object.assign(entry, { pending: false, out: "", err: e.message, rc: 0 });
+  }
+  if (S.cur.id === id) renderLog();
+}
+
+$("#tryForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const inp = $("#tryInput");
+  const cmd = inp.value.trim();
+  if (!cmd || !S.cur) return;
+  S.hist.push(cmd);
+  S.histPos = S.hist.length;
+  inp.value = "";
+  tryCmd(cmd);
+});
+$("#tryInput").addEventListener("keydown", (e) => {
+  if (e.key === "ArrowUp" && S.histPos > 0) { S.histPos--; e.target.value = S.hist[S.histPos]; e.preventDefault(); }
+  if (e.key === "ArrowDown") { S.histPos = Math.min(S.hist.length, S.histPos + 1); e.target.value = S.hist[S.histPos] || ""; e.preventDefault(); }
+});
+$("#resetScratch").addEventListener("click", async () => {
+  if (!S.cur) return;
+  try {
+    await api("/api/try", { id: S.cur.id, cmd: "", reset: true });
+    S.logs[S.cur.id] = [{ cmd: "# fresh copy of the sandbox", out: "", err: "", rc: 0 }];
+    renderLog();
+  } catch (e) { showError(e); }
+});
+
+/* ---------- wiring ---------- */
+$("#runBtn").onclick = run;
+$("#checkBtn").onclick = check;
+$("#hintBtn").onclick = hint;
+$("#saveBtn").onclick = () => save().catch(showError);
+$("#jump").onchange = (e) => openQ(e.target.value);
+$("#restoreBtn").onclick = async () => {
+  try { const r = await api("/api/restore"); $("#sandboxNotice").hidden = r.sandbox_ok; } catch (e) { showError(e); }
+};
+editor.addEventListener("input", updateDirty);
+editor.addEventListener("keydown", (e) => {
+  const mod = e.ctrlKey || e.metaKey;
+  if (e.key === "Tab" && !mod && !e.shiftKey) {
+    e.preventDefault();
+    editor.setRangeText("  ", editor.selectionStart, editor.selectionEnd, "end");
+    updateDirty();
+  } else if (e.key === "Escape") {
+    editor.blur();
+  }
+});
+document.addEventListener("keydown", (e) => {
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key === "Enter") { e.preventDefault(); e.shiftKey ? run() : check(); }
+  else if (mod && (e.key === "s" || e.key === "S")) { e.preventDefault(); if (S.cur) save().catch(showError); }
+});
+window.addEventListener("beforeunload", (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ""; } });
+
+(async function init() {
+  if (!KEY) {
+    $("#top").hidden = true; $("#app").hidden = true; $("#nokey").hidden = false;
+    return;
+  }
+  try {
+    await refreshState();
+    const want = location.hash.slice(1).toLowerCase();
+    const first = S.qs.find((q) => q.id === want) || S.qs.find((q) => q.status !== "pass") || S.qs[0];
+    await openQ(first.id);
+  } catch (e) {
+    $("#qtitle").textContent = "Can't reach the practice server";
+    $("#qbody").innerHTML = `<p>${esc(e.message)}</p><p>Make sure <code>./lp gui</code> is still running in your terminal, then reload this page.</p>`;
+  }
+})();
+</script>
+</body>
+</html>

@@ -147,7 +147,7 @@ def prepare(data, q=None):
                                stdin=subprocess.DEVNULL, capture_output=True)
             if r.returncode != 0:
                 cleanup(tmp)
-                die("Sandbox setup failed:\n" + r.stderr.decode(errors="replace"))
+                raise RuntimeError("Sandbox setup failed:\n" + r.stderr.decode(errors="replace"))
     return tmp, sb
 
 
@@ -226,6 +226,19 @@ def digest(data, q, fp):
                                bytes.fromhex(q["salt"]), data["iter"]).hex()
 
 
+def check_one(data, q):
+    """Run and judge the saved answer for q. Returns (ok, results)."""
+    results, probe = execute(data, q, answer_path(q["id"]))
+    return digest(data, q, fingerprint(q, results, probe)) == q["hash"], results
+
+
+def record_result(prog, qid, ok):
+    prog["attempts"][qid] = prog["attempts"].get(qid, 0) + 1
+    prog["status"][qid] = "pass" if ok else "fail"
+    if ok:
+        prog["solved_at"].setdefault(qid, time.strftime("%Y-%m-%d %H:%M"))
+
+
 # ------------------------------------------------------------------ commands
 def cmd_list(data, args):
     prog = load_progress()
@@ -243,7 +256,7 @@ def cmd_list(data, args):
             hint = " " + HINT if q["id"] in prog["hints"] else ""
             print(f"  {mark} {cyan(q['id'])}  {q['title']}{hint}")
     print(dim(f"\n{OK} solved  {BAD} not yet right  {NEW} not tried  {HINT} hint used"))
-    print(dim("Start with:  ./lp show b01"))
+    print(dim("Start with:  ./lp show b01     or use the app:  ./lp gui"))
 
 
 def cmd_show(data, args):
@@ -280,13 +293,10 @@ def cmd_check(data, args):
                 print(f"{NEW} {qid}: no answer yet - write your command in answers/{qid}.sh")
             continue
         tried += 1
-        results, probe = execute(data, q, answer_path(qid))
-        ok = digest(data, q, fingerprint(q, results, probe)) == q["hash"]
-        prog["attempts"][qid] = prog["attempts"].get(qid, 0) + 1
-        prog["status"][qid] = "pass" if ok else "fail"
+        ok, results = check_one(data, q)
+        record_result(prog, qid, ok)
         if ok:
             passed += 1
-            prog["solved_at"].setdefault(qid, time.strftime("%Y-%m-%d %H:%M"))
             print(f"{OK} {cyan(qid)}  {green('Correct!')}  {dim(q['title'])}")
         else:
             print(f"{BAD} {cyan(qid)}  {red('Not quite.')}  {dim(q['title'])}")
@@ -426,6 +436,232 @@ def cmd_reset(data, args):
     print("Progress cleared.")
 
 
+
+# ------------------------------------------------------------------ gui
+MAX_OUT = 200_000
+
+
+def _clip(text):
+    return text if len(text) <= MAX_OUT else text[:MAX_OUT] + f"\n... (output cut at {MAX_OUT} characters)"
+
+
+def cmd_gui(data, args):
+    """Serve a small web app on localhost. Every API call needs the random access key."""
+    import http.server
+    import secrets
+    import threading
+    import urllib.parse
+    import webbrowser
+
+    host, port = "127.0.0.1", 8765
+    it = iter(args)
+    for a in it:
+        if a == "--port":
+            port = int(next(it, port))
+        elif a == "--host":
+            host = next(it, host)
+        elif a in ("--no-browser",):
+            pass
+        else:
+            die(f"Unknown option {a}. Usage: ./lp gui [--port N] [--host ADDR] [--no-browser]")
+    page_file = os.path.join(ROOT, ".lp", "gui.html")
+    if not os.path.exists(page_file):
+        die("Missing .lp/gui.html")
+    token = secrets.token_urlsafe(18)
+    loopback = host in ("127.0.0.1", "localhost", "::1")
+    lock = threading.Lock()
+    scratch = {}                                   # question id -> (tmp, sandbox) for the try-console
+    by_id = {q["id"]: q for q in questions(data)}
+
+    def q_or_none(qid):
+        return by_id.get(str(qid or "").lower())
+
+    def state():
+        prog = load_progress()
+        qs = [{"id": q["id"], "level": q["level"], "title": q["title"],
+               "status": prog["status"].get(q["id"], "new"),
+               "hint_used": q["id"] in prog["hints"]} for q in questions(data)]
+        return {"questions": qs, "levels": LEVELS, "hint_levels": sorted(HINT_LEVELS),
+                "sandbox_ok": sandbox_ok(data, warn=False)}
+
+    def question(qid):
+        q = q_or_none(qid)
+        if not q:
+            return 404, {"error": f"No question {qid}"}
+        with open(question_path(q)) as f:
+            text = f.read()
+        try:
+            with open(answer_path(q["id"])) as f:
+                code = f.read()
+        except FileNotFoundError:
+            code = "#!/usr/bin/env bash\n\n"
+        prog = load_progress()
+        return 200, {"id": q["id"], "level": q["level"], "title": q["title"], "markdown": text,
+                     "answer": code, "hints": q["level"] in HINT_LEVELS,
+                     "hint": q.get("hint") if q["id"] in prog["hints"] else None,
+                     "status": prog["status"].get(q["id"], "new")}
+
+    def save(q, code):
+        code = code.replace("\r\n", "\n")
+        if not code.endswith("\n"):
+            code += "\n"
+        path = answer_path(q["id"])
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tmp = path + ".tmp"
+        with open(tmp, "w") as f:
+            f.write(code)
+        os.replace(tmp, path)
+
+    def api(path, body):
+        q = q_or_none(body.get("id"))
+        if path == "/api/state":
+            return 200, state()
+        if path == "/api/question":
+            return question(body.get("id"))
+        if path == "/api/restore":
+            if not shutil.which("git") or not os.path.isdir(os.path.join(ROOT, ".git")):
+                return 400, {"error": "Can't restore automatically without git. Re-download sandbox/ from the repo."}
+            subprocess.run(["git", "-C", ROOT, "checkout", "--", "sandbox"], capture_output=True)
+            subprocess.run(["git", "-C", ROOT, "clean", "-fdq", "--", "sandbox"], capture_output=True)
+            return 200, {"sandbox_ok": sandbox_ok(data, warn=False)}
+        if not q:
+            return 404, {"error": "Unknown question"}
+        if path == "/api/save":
+            save(q, body.get("code", ""))
+            return 200, {"saved": True}
+        if path in ("/api/run", "/api/check"):
+            if "code" in body:
+                save(q, body["code"])
+            if not has_answer(q["id"]):
+                return 200, {"empty": True}
+            if path == "/api/run":
+                results, probe = execute(data, q, answer_path(q["id"]))
+                return 200, {"runs": [{"args": r["args"], "stdin": r["stdin"], "out": _clip(r["out"]),
+                                       "err": _clip(r["err"]), "rc": r["rc"]} for r in results],
+                             "probe": None if probe is None else _clip(probe)}
+            ok, results = check_one(data, q)
+            with lock:
+                prog = load_progress()
+                record_result(prog, q["id"], ok)
+                save_progress(prog)
+            errs = [r["err"].strip() for r in results if r["err"].strip() and not q.get("rc")]
+            return 200, {"ok": ok, "stderr": _clip(errs[0]) if (errs and not ok) else ""}
+        if path == "/api/hint":
+            if q["level"] not in HINT_LEVELS:
+                return 403, {"error": "Hints unlock from the Intermediate level."}
+            with lock:
+                prog = load_progress()
+                if q["id"] not in prog["hints"]:
+                    prog["hints"].append(q["id"])
+                    save_progress(prog)
+            return 200, {"hint": q["hint"]}
+        if path == "/api/try":
+            with lock:
+                if body.get("reset") and q["id"] in scratch:
+                    cleanup(scratch.pop(q["id"])[0])
+                if q["id"] not in scratch:
+                    scratch[q["id"]] = prepare(data, q)
+                sb = scratch[q["id"]][1]
+            cmd = str(body.get("cmd", ""))
+            if not cmd.strip():
+                return 200, {"out": "", "err": "", "rc": 0}
+            out, err, rc = _run(["bash", "-c", cmd], sb)
+            return 200, {"out": _clip(out), "err": _clip(err), "rc": rc}
+        return 404, {"error": "Unknown endpoint"}
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        server_version = "lp-gui"
+
+        def log_message(self, *a):
+            pass
+
+        def _send(self, code, payload, ctype="application/json"):
+            body = payload if isinstance(payload, bytes) else json.dumps(payload).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("Content-Security-Policy",
+                             "default-src 'self'; script-src 'self' 'unsafe-inline'; "
+                             "style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _host_ok(self):
+            if not loopback:
+                return True
+            h = (self.headers.get("Host") or "").lower()
+            return h in {f"127.0.0.1:{port}", f"localhost:{port}", f"[::1]:{port}"}
+
+        def do_GET(self):
+            if not self._host_ok():
+                return self._send(403, {"error": "Bad host"})
+            u = urllib.parse.urlparse(self.path)
+            if u.path in ("/", "/index.html"):
+                with open(page_file, "rb") as f:
+                    return self._send(200, f.read(), "text/html; charset=utf-8")
+            if u.path == "/favicon.ico":
+                return self._send(204, b"", "image/x-icon")
+            return self._send(404, {"error": "Not found"})
+
+        def do_POST(self):
+            if not self._host_ok():
+                return self._send(403, {"error": "Bad host"})
+            if not secrets.compare_digest(self.headers.get("X-LP-Key", ""), token):
+                return self._send(401, {"error": "Missing or wrong access key. Open the link printed by ./lp gui."})
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(n) or b"{}") if n else {}
+                code, payload = api(urllib.parse.urlparse(self.path).path, body)
+            except Exception as e:                     # keep the server alive whatever happens
+                code, payload = 500, {"error": f"{type(e).__name__}: {e}"}
+            self._send(code, payload)
+
+    class Server(http.server.ThreadingHTTPServer):
+        daemon_threads = True
+        address_family = __import__("socket").AF_INET6 if ":" in host else __import__("socket").AF_INET
+
+    srv = None
+    for p in range(port, port + 20):
+        try:
+            port = p
+            srv = Server((host, p), Handler)
+            break
+        except OSError:
+            continue
+    if srv is None:
+        die(f"No free port between {port - 19} and {port}. Try ./lp gui --port 9000")
+    shown = "127.0.0.1" if host in ("0.0.0.0", "::") else host
+    url = f"http://{'[' + shown + ']' if ':' in shown else shown}:{port}/?key={token}"
+    print(bold("Linux Practice is running in your browser."))
+    print(f"  Open:  {cyan(url)}")
+    if os.environ.get("SSH_CONNECTION"):
+        print(dim(f"  You're on SSH. On your laptop run:  ssh -L {port}:127.0.0.1:{port} "
+                  f"{os.environ.get('USER', 'you')}@<this-server>"))
+        print(dim("  then open the link above in your laptop's browser."))
+    print(dim("  Keep this terminal open. Press Ctrl+C to stop."))
+    if "--no-browser" not in args and not os.environ.get("SSH_CONNECTION"):
+        try:
+            threading.Timer(0.6, lambda: webbrowser.open(url)).start()
+        except Exception:
+            pass
+    def _stop(signum, frame):
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGINT, signal.default_int_handler)
+    for sig in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(sig, _stop)
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        print("\nStopped.")
+    finally:
+        srv.server_close()
+        for tmp, _ in scratch.values():
+            cleanup(tmp)
+
+
 HELP = f"""{bold('lp - Linux Practice')}
 
   ./lp list [LEVEL]     all questions with your status
@@ -436,6 +672,7 @@ HELP = f"""{bold('lp - Linux Practice')}
   ./lp check ID         is my answer right?  (also: ./lp check basic | all)
   ./lp hint ID          a small hint - intermediate level and above only
   ./lp progress         progress bars per level
+  ./lp gui [--port N]   open the practice app in your web browser
   ./lp restore          put sandbox/ back to its original state
   ./lp reset            clear progress (keeps your answers)
 
@@ -454,7 +691,7 @@ def main():
         return
     table = {"list": cmd_list, "ls": cmd_list, "show": cmd_show, "check": cmd_check,
              "run": cmd_run, "hint": cmd_hint, "shell": cmd_shell, "progress": cmd_progress,
-             "next": cmd_next, "restore": cmd_restore, "reset": cmd_reset}
+             "next": cmd_next, "restore": cmd_restore, "reset": cmd_reset, "gui": cmd_gui}
     if cmd not in table:
         # allow "./lp b01" as a shortcut for "./lp show b01"
         if re.fullmatch(r"[biae]\d\d", cmd):
@@ -465,6 +702,8 @@ def main():
         die("bash is required.")
     try:
         table[cmd](load_data(), rest)
+    except RuntimeError as e:
+        die(str(e))
     except KeyboardInterrupt:
         print()
         sys.exit(130)
