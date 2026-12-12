@@ -1,0 +1,6 @@
+Quick guide
+1. Log in to the bastion host.
+2. Switch to the ops user.
+3. Check disk usage with df -h.
+4. Check memory with free -m.
+5. Review the last 50 lines of the application log.

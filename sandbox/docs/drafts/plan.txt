@@ -1,0 +1,1 @@
+Phase 1: staging. Phase 2: prod (blr). Phase 3: prod (hyd, mum).

@@ -1,0 +1,150 @@
+2026-12-12 06:00:33 [INFO] service=inventory user=dinesh msg="email queued" ms=1557
+2026-12-12 06:05:20 [INFO] service=orders user=frank msg="request completed" ms=2488
+2026-12-12 06:14:39 [INFO] service=orders user=dinesh msg="order created" ms=2217
+2026-12-12 06:21:31 [INFO] service=payments user=frank msg="order created" ms=468
+2026-12-12 06:22:36 [ERROR] service=inventory user=eve msg="payment declined by gateway" ms=1980
+2026-12-12 06:24:46 [DEBUG] service=payments user=carol msg="payload parsed" ms=208
+2026-12-12 06:25:06 [DEBUG] service=auth user=frank msg="cache miss" ms=314
+2026-12-12 06:38:03 [DEBUG] service=payments user=carol msg="cache miss" ms=33
+2026-12-12 06:39:15 [INFO] service=inventory user=carol msg="request completed" ms=619
+2026-12-12 06:51:47 [WARN] service=notifier user=dinesh msg="token near expiry" ms=472
+2026-12-12 07:06:17 [DEBUG] service=inventory user=eve msg="retry budget 3" ms=1294
+2026-12-12 07:12:40 [INFO] service=inventory user=frank msg="email queued" ms=949
+2026-12-12 07:15:14 [DEBUG] service=notifier user=frank msg="payload parsed" ms=1270
+2026-12-12 07:37:36 [ERROR] service=payments user=eve msg="db connection refused" ms=596
+2026-12-12 07:38:29 [ERROR] service=auth user=carol msg="upstream timeout" ms=655
+2026-12-12 07:54:24 [INFO] service=auth user=alice msg="email queued" ms=1274
+2026-12-12 07:57:00 [ERROR] service=auth user=frank msg="payment declined by gateway" ms=366
+2026-12-12 08:04:08 [INFO] service=auth user=bob msg="user login ok" ms=1045
+2026-12-12 08:05:46 [ERROR] service=payments user=dinesh msg="db connection refused" ms=1406
+2026-12-12 08:16:25 [INFO] service=inventory user=bob msg="email queued" ms=1679
+2026-12-12 08:19:23 [INFO] service=notifier user=alice msg="cache refreshed" ms=2382
+2026-12-12 08:24:45 [INFO] service=payments user=frank msg="email queued" ms=1923
+2026-12-12 08:27:02 [DEBUG] service=orders user=eve msg="payload parsed" ms=1294
+2026-12-12 08:38:38 [ERROR] service=orders user=bob msg="null customer id" ms=2372
+2026-12-12 08:41:29 [DEBUG] service=orders user=eve msg="payload parsed" ms=1734
+2026-12-12 08:42:21 [INFO] service=orders user=eve msg="order created" ms=1457
+2026-12-12 08:45:01 [INFO] service=auth user=frank msg="cache refreshed" ms=1446
+2026-12-12 08:55:05 [ERROR] service=payments user=carol msg="null customer id" ms=1539
+2026-12-12 09:01:55 [ERROR] service=inventory user=dinesh msg="null customer id" ms=1532
+2026-12-12 09:09:10 [INFO] service=inventory user=bob msg="user login ok" ms=901
+2026-12-12 09:21:35 [INFO] service=orders user=carol msg="email queued" ms=498
+2026-12-12 09:26:31 [INFO] service=notifier user=dinesh msg="order created" ms=2130
+2026-12-12 09:31:54 [DEBUG] service=inventory user=alice msg="retry budget 3" ms=553
+2026-12-12 09:34:16 [INFO] service=notifier user=dinesh msg="cache refreshed" ms=512
+2026-12-12 09:35:06 [ERROR] service=orders user=carol msg="payment declined by gateway" ms=120
+2026-12-12 09:35:08 [INFO] service=payments user=alice msg="order created" ms=2387
+2026-12-12 09:37:01 [DEBUG] service=payments user=bob msg="payload parsed" ms=330
+2026-12-12 09:50:56 [INFO] service=notifier user=bob msg="request completed" ms=214
+2026-12-12 09:53:01 [DEBUG] service=auth user=carol msg="payload parsed" ms=652
+2026-12-12 09:53:08 [INFO] service=auth user=frank msg="email queued" ms=1496
+2026-12-12 09:56:50 [DEBUG] service=auth user=dinesh msg="payload parsed" ms=597
+2026-12-12 09:58:49 [DEBUG] service=notifier user=bob msg="payload parsed" ms=1134
+2026-12-12 10:00:15 [INFO] service=inventory user=alice msg="email queued" ms=1949
+2026-12-12 10:07:28 [INFO] service=payments user=carol msg="order created" ms=457
+2026-12-12 10:08:00 [WARN] service=orders user=carol msg="retrying upstream" ms=444
+2026-12-12 10:08:34 [WARN] service=orders user=carol msg="token near expiry" ms=2261
+2026-12-12 10:14:42 [ERROR] service=orders user=bob msg="upstream timeout" ms=926
+2026-12-12 10:31:24 [WARN] service=auth user=alice msg="slow query" ms=1447
+2026-12-12 10:31:31 [INFO] service=orders user=frank msg="user login ok" ms=2246
+2026-12-12 10:33:45 [INFO] service=notifier user=bob msg="order created" ms=851
+2026-12-12 10:35:33 [DEBUG] service=orders user=frank msg="payload parsed" ms=488
+2026-12-12 10:54:52 [WARN] service=notifier user=alice msg="token near expiry" ms=472
+2026-12-12 11:09:13 [ERROR] service=payments user=bob msg="upstream timeout" ms=1699
+2026-12-12 11:12:57 [WARN] service=payments user=eve msg="slow query" ms=2449
+2026-12-12 11:17:11 [INFO] service=inventory user=alice msg="user login ok" ms=430
+2026-12-12 11:32:25 [INFO] service=auth user=dinesh msg="request completed" ms=2485
+2026-12-12 11:37:52 [INFO] service=notifier user=bob msg="order created" ms=2440
+2026-12-12 12:00:33 [WARN] service=inventory user=carol msg="retrying upstream" ms=490
+2026-12-12 12:02:59 [INFO] service=notifier user=bob msg="cache refreshed" ms=667
+2026-12-12 12:14:56 [DEBUG] service=orders user=frank msg="payload parsed" ms=1557
+2026-12-12 12:33:36 [INFO] service=auth user=carol msg="email queued" ms=722
+2026-12-12 12:34:27 [INFO] service=orders user=eve msg="cache refreshed" ms=2168
+2026-12-12 12:39:47 [INFO] service=auth user=dinesh msg="email queued" ms=170
+2026-12-12 12:49:18 [INFO] service=orders user=bob msg="order created" ms=1800
+2026-12-12 12:55:27 [INFO] service=inventory user=eve msg="user login ok" ms=552
+2026-12-12 12:58:02 [INFO] service=payments user=dinesh msg="user login ok" ms=808
+2026-12-12 12:58:31 [INFO] service=inventory user=carol msg="email queued" ms=2064
+2026-12-12 13:14:49 [INFO] service=inventory user=dinesh msg="user login ok" ms=300
+2026-12-12 13:26:32 [INFO] service=inventory user=carol msg="cache refreshed" ms=392
+2026-12-12 13:28:27 [INFO] service=auth user=dinesh msg="email queued" ms=704
+2026-12-12 13:32:14 [INFO] service=notifier user=alice msg="order created" ms=546
+2026-12-12 13:37:13 [ERROR] service=inventory user=dinesh msg="payment declined by gateway" ms=218
+2026-12-12 13:51:28 [INFO] service=inventory user=alice msg="email queued" ms=1356
+2026-12-12 13:55:52 [DEBUG] service=inventory user=frank msg="payload parsed" ms=1440
+2026-12-12 14:00:29 [INFO] service=notifier user=carol msg="request completed" ms=1649
+2026-12-12 14:16:15 [WARN] service=auth user=carol msg="disk usage above 80%" ms=1536
+2026-12-12 14:18:32 [INFO] service=inventory user=alice msg="order created" ms=1413
+2026-12-12 14:22:54 [INFO] service=payments user=frank msg="email queued" ms=1034
+2026-12-12 14:28:37 [INFO] service=notifier user=bob msg="request completed" ms=818
+2026-12-12 14:35:42 [ERROR] service=payments user=dinesh msg="payment declined by gateway" ms=2352
+2026-12-12 14:42:06 [INFO] service=notifier user=eve msg="order created" ms=335
+2026-12-12 14:44:10 [DEBUG] service=inventory user=eve msg="retry budget 3" ms=1966
+2026-12-12 14:52:37 [ERROR] service=orders user=alice msg="payment declined by gateway" ms=362
+2026-12-12 14:55:24 [WARN] service=notifier user=eve msg="token near expiry" ms=159
+2026-12-12 15:22:30 [INFO] service=payments user=frank msg="user login ok" ms=428
+2026-12-12 15:26:14 [WARN] service=payments user=carol msg="token near expiry" ms=652
+2026-12-12 15:28:58 [DEBUG] service=orders user=alice msg="payload parsed" ms=261
+2026-12-12 15:31:47 [INFO] service=orders user=carol msg="order created" ms=677
+2026-12-12 15:41:59 [WARN] service=orders user=bob msg="disk usage above 80%" ms=1840
+2026-12-12 15:49:25 [ERROR] service=auth user=eve msg="db connection refused" ms=2394
+2026-12-12 15:55:23 [INFO] service=inventory user=alice msg="request completed" ms=691
+2026-12-12 16:01:24 [ERROR] service=notifier user=frank msg="null customer id" ms=311
+2026-12-12 16:14:44 [INFO] service=inventory user=bob msg="order created" ms=380
+2026-12-12 16:19:48 [INFO] service=inventory user=dinesh msg="user login ok" ms=1040
+2026-12-12 16:48:19 [INFO] service=notifier user=bob msg="order created" ms=1064
+2026-12-12 16:59:14 [INFO] service=payments user=dinesh msg="request completed" ms=500
+2026-12-12 17:03:46 [INFO] service=payments user=carol msg="email queued" ms=1580
+2026-12-12 17:07:05 [INFO] service=auth user=carol msg="user login ok" ms=2422
+2026-12-12 17:07:47 [INFO] service=notifier user=dinesh msg="cache refreshed" ms=1642
+2026-12-12 17:11:27 [INFO] service=orders user=dinesh msg="order created" ms=757
+2026-12-12 17:24:56 [INFO] service=payments user=frank msg="user login ok" ms=1863
+2026-12-12 17:25:16 [ERROR] service=inventory user=bob msg="null customer id" ms=563
+2026-12-12 17:32:19 [WARN] service=notifier user=bob msg="retrying upstream" ms=2334
+2026-12-12 17:44:59 [INFO] service=inventory user=carol msg="order created" ms=2108
+2026-12-12 17:49:43 [INFO] service=payments user=dinesh msg="request completed" ms=321
+2026-12-12 17:51:28 [WARN] service=notifier user=bob msg="token near expiry" ms=1450
+2026-12-12 17:53:01 [INFO] service=payments user=frank msg="order created" ms=748
+2026-12-12 18:03:46 [ERROR] service=inventory user=alice msg="db connection refused" ms=1414
+2026-12-12 18:05:33 [WARN] service=notifier user=frank msg="disk usage above 80%" ms=685
+2026-12-12 18:22:56 [INFO] service=notifier user=alice msg="user login ok" ms=2244
+2026-12-12 18:28:47 [DEBUG] service=notifier user=carol msg="cache miss" ms=1969
+2026-12-12 18:32:29 [INFO] service=orders user=eve msg="user login ok" ms=1274
+2026-12-12 18:41:25 [INFO] service=orders user=carol msg="request completed" ms=1039
+2026-12-12 18:56:39 [INFO] service=orders user=bob msg="request completed" ms=1617
+2026-12-12 19:00:10 [WARN] service=inventory user=dinesh msg="disk usage above 80%" ms=2052
+2026-12-12 19:06:07 [INFO] service=auth user=frank msg="cache refreshed" ms=2071
+2026-12-12 19:09:10 [WARN] service=payments user=eve msg="disk usage above 80%" ms=2333
+2026-12-12 19:24:11 [INFO] service=orders user=carol msg="user login ok" ms=99
+2026-12-12 19:39:57 [INFO] service=inventory user=frank msg="cache refreshed" ms=1670
+2026-12-12 19:50:21 [WARN] service=notifier user=alice msg="token near expiry" ms=49
+2026-12-12 19:51:08 [INFO] service=orders user=alice msg="cache refreshed" ms=1012
+2026-12-12 20:10:38 [INFO] service=auth user=bob msg="order created" ms=990
+2026-12-12 20:27:26 [WARN] service=notifier user=bob msg="slow query" ms=145
+2026-12-12 20:32:48 [INFO] service=auth user=frank msg="order created" ms=2485
+2026-12-12 20:34:03 [INFO] service=inventory user=dinesh msg="request completed" ms=1065
+2026-12-12 20:36:11 [WARN] service=inventory user=alice msg="disk usage above 80%" ms=293
+2026-12-12 20:39:35 [DEBUG] service=notifier user=carol msg="payload parsed" ms=694
+2026-12-12 20:49:16 [INFO] service=orders user=carol msg="order created" ms=2304
+2026-12-12 20:52:15 [INFO] service=payments user=alice msg="cache refreshed" ms=1398
+2026-12-12 20:56:13 [INFO] service=notifier user=bob msg="user login ok" ms=1882
+2026-12-12 21:01:51 [ERROR] service=orders user=bob msg="db connection refused" ms=2301
+2026-12-12 21:04:33 [INFO] service=auth user=alice msg="order created" ms=873
+2026-12-12 21:05:53 [INFO] service=orders user=alice msg="user login ok" ms=2448
+2026-12-12 21:26:50 [INFO] service=auth user=bob msg="order created" ms=836
+2026-12-12 21:33:05 [ERROR] service=inventory user=dinesh msg="upstream timeout" ms=1533
+2026-12-12 21:37:58 [INFO] service=notifier user=frank msg="cache refreshed" ms=1422
+2026-12-12 21:38:45 [INFO] service=payments user=carol msg="cache refreshed" ms=448
+2026-12-12 21:58:03 [INFO] service=orders user=dinesh msg="request completed" ms=2185
+2026-12-12 22:01:29 [INFO] service=payments user=eve msg="user login ok" ms=133
+2026-12-12 22:01:44 [INFO] service=auth user=carol msg="user login ok" ms=1487
+2026-12-12 22:04:39 [INFO] service=notifier user=alice msg="order created" ms=1712
+2026-12-12 22:22:39 [INFO] service=payments user=bob msg="order created" ms=72
+2026-12-12 22:22:44 [ERROR] service=orders user=carol msg="null customer id" ms=1306
+2026-12-12 22:22:48 [INFO] service=orders user=alice msg="email queued" ms=1970
+2026-12-12 22:33:01 [INFO] service=auth user=bob msg="cache refreshed" ms=968
+2026-12-12 22:38:05 [DEBUG] service=orders user=eve msg="cache miss" ms=2480
+2026-12-12 22:38:58 [INFO] service=auth user=eve msg="request completed" ms=1590
+2026-12-12 22:47:19 [DEBUG] service=auth user=bob msg="payload parsed" ms=1084
+2026-12-12 22:50:05 [INFO] service=inventory user=frank msg="order created" ms=1615
+2026-12-12 22:59:53 [INFO] service=auth user=eve msg="email queued" ms=130

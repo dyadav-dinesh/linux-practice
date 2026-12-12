@@ -1,0 +1,4 @@
+db:
+  host: db-01
+  port: 5432
+log_level: warn

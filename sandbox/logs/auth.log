@@ -1,0 +1,63 @@
+Dec 12 01:00:08 bastion-01 sshd[3003]: Failed password for invalid user admin from 203.0.113.66 port 31207 ssh2
+Dec 12 01:00:56 bastion-01 sshd[3009]: Failed password for root from 203.0.113.66 port 41659 ssh2
+Dec 12 01:01:15 bastion-01 sshd[3016]: Failed password for invalid user test from 203.0.113.66 port 64234 ssh2
+Dec 12 01:02:10 bastion-01 sshd[3021]: Failed password for invalid user test from 203.0.113.66 port 52946 ssh2
+Dec 12 01:02:43 bastion-01 sshd[3029]: Failed password for invalid user admin from 203.0.113.66 port 57877 ssh2
+Dec 12 01:03:21 bastion-01 sshd[3033]: Failed password for invalid user test from 203.0.113.66 port 62531 ssh2
+Dec 12 01:03:46 bastion-01 sshd[3038]: Failed password for invalid user test from 203.0.113.66 port 38217 ssh2
+Dec 12 01:04:37 bastion-01 sshd[3044]: Failed password for invalid user test from 203.0.113.66 port 56840 ssh2
+Dec 12 01:05:10 bastion-01 sshd[3048]: Failed password for root from 203.0.113.66 port 64637 ssh2
+Dec 12 02:35:12 bastion-01 sshd[3052]: Connection closed by 203.0.113.66 port 51448 [preauth]
+Dec 12 03:00:13 bastion-01 sshd[3053]: Failed password for root from 198.51.100.23 port 42647 ssh2
+Dec 12 03:00:42 bastion-01 sshd[3061]: Failed password for invalid user admin from 198.51.100.23 port 49498 ssh2
+Dec 12 03:01:24 bastion-01 sshd[3066]: Failed password for invalid user ubuntu from 198.51.100.23 port 56084 ssh2
+Dec 12 03:01:58 bastion-01 sshd[3067]: Failed password for invalid user ubuntu from 198.51.100.23 port 53593 ssh2
+Dec 12 03:02:46 bastion-01 sshd[3072]: Failed password for root from 198.51.100.23 port 50058 ssh2
+Dec 12 03:03:22 bastion-01 sshd[3076]: Failed password for invalid user admin from 198.51.100.23 port 64757 ssh2
+Dec 12 03:04:01 bastion-01 sshd[3078]: Failed password for root from 198.51.100.23 port 39511 ssh2
+Dec 12 03:35:41 bastion-01 sshd[3083]: Connection closed by 10.10.6.61 port 51526 [preauth]
+Dec 12 04:00:16 bastion-01 sshd[3085]: Failed password for invalid user admin from 45.33.12.7 port 57639 ssh2
+Dec 12 04:00:37 bastion-01 sshd[3089]: Failed password for invalid user git from 45.33.12.7 port 40504 ssh2
+Dec 12 04:01:27 bastion-01 sshd[3094]: Failed password for invalid user git from 45.33.12.7 port 31660 ssh2
+Dec 12 04:01:53 bastion-01 sshd[3099]: Failed password for invalid user git from 45.33.12.7 port 59137 ssh2
+Dec 12 04:02:33 bastion-01 sshd[3104]: Failed password for invalid user admin from 45.33.12.7 port 37484 ssh2
+Dec 12 04:50:37 bastion-01 sshd[3108]: pam_unix(sshd:session): session closed for user dinesh
+Dec 12 08:00:06 bastion-01 sshd[3115]: Failed password for dinesh from 10.10.1.50 port 44865 ssh2
+Dec 12 08:00:53 bastion-01 sshd[3116]: Failed password for dinesh from 10.10.1.50 port 62179 ssh2
+Dec 12 08:01:27 bastion-01 sshd[3117]: Failed password for dinesh from 10.10.1.50 port 48003 ssh2
+Dec 12 08:02:09 bastion-01 sshd[3125]: Failed password for dinesh from 10.10.1.50 port 34584 ssh2
+Dec 12 08:02:42 bastion-01 sshd[3128]: Failed password for dinesh from 10.10.1.50 port 50072 ssh2
+Dec 12 08:03:24 bastion-01 sshd[3131]: Failed password for dinesh from 10.10.1.50 port 46558 ssh2
+Dec 12 08:06:40 bastion-01 sshd[3135]: Accepted publickey for dinesh from 10.10.1.50 port 55810 ssh2: ED25519 SHA256:k3yF1ngerPr1nt
+Dec 12 09:00:05 bastion-01 sshd[3140]: Accepted publickey for ops from 10.10.3.31 port 52124 ssh2: ED25519 SHA256:k3yF1ngerPr1nt
+Dec 12 09:14:50 bastion-01 sshd[3144]: pam_unix(sshd:session): session closed for user dinesh
+Dec 12 09:49:45 bastion-01 sshd[3152]: pam_unix(sshd:session): session closed for user dinesh
+Dec 12 09:51:48 bastion-01 sshd[3157]: pam_unix(sshd:session): session closed for user dinesh
+Dec 12 10:09:05 bastion-01 sshd[3160]: Connection closed by 66.249.66.1 port 52796 [preauth]
+Dec 12 11:00:02 bastion-01 sshd[3168]: Failed password for root from 192.0.2.200 port 32115 ssh2
+Dec 12 11:00:52 bastion-01 sshd[3173]: Failed password for root from 192.0.2.200 port 45292 ssh2
+Dec 12 11:01:27 bastion-01 sshd[3176]: Failed password for root from 192.0.2.200 port 64723 ssh2
+Dec 12 11:02:07 bastion-01 sshd[3177]: Failed password for root from 192.0.2.200 port 37768 ssh2
+Dec 12 12:00:00 bastion-01 sshd[3178]: Accepted publickey for dinesh from 10.10.0.20 port 48650 ssh2: ED25519 SHA256:k3yF1ngerPr1nt
+Dec 12 13:33:15 bastion-01 sshd[3186]: Connection closed by 10.10.6.61 port 32367 [preauth]
+Dec 12 13:54:06 bastion-01 sshd[3188]: Connection closed by 203.0.113.66 port 50831 [preauth]
+Dec 12 14:00:15 bastion-01 sshd[3193]: Failed password for invalid user support from 185.220.101.3 port 47375 ssh2
+Dec 12 14:00:49 bastion-01 sshd[3194]: Failed password for invalid user admin from 185.220.101.3 port 64064 ssh2
+Dec 12 14:01:21 bastion-01 sshd[3198]: Failed password for root from 185.220.101.3 port 51274 ssh2
+Dec 12 14:01:54 bastion-01 sshd[3199]: Failed password for root from 185.220.101.3 port 31834 ssh2
+Dec 12 14:02:32 bastion-01 sshd[3202]: Failed password for invalid user support from 185.220.101.3 port 60765 ssh2
+Dec 12 14:03:15 bastion-01 sshd[3205]: Failed password for root from 185.220.101.3 port 55592 ssh2
+Dec 12 14:04:00 bastion-01 sshd[3210]: Failed password for invalid user admin from 185.220.101.3 port 42903 ssh2
+Dec 12 14:04:22 bastion-01 sshd[3215]: Failed password for root from 185.220.101.3 port 51322 ssh2
+Dec 12 14:05:00 bastion-01 sshd[3220]: Failed password for root from 185.220.101.3 port 55734 ssh2
+Dec 12 14:05:39 bastion-01 sshd[3223]: Failed password for invalid user support from 185.220.101.3 port 42635 ssh2
+Dec 12 14:06:18 bastion-01 sshd[3231]: Failed password for invalid user admin from 185.220.101.3 port 63421 ssh2
+Dec 12 14:07:01 bastion-01 sshd[3234]: Failed password for invalid user admin from 185.220.101.3 port 53310 ssh2
+Dec 12 14:08:03 bastion-01 sshd[3242]: Connection closed by 203.0.113.66 port 49387 [preauth]
+Dec 12 16:00:08 bastion-01 sshd[3246]: Failed password for ops from 10.10.3.31 port 54971 ssh2
+Dec 12 16:00:55 bastion-01 sshd[3247]: Failed password for ops from 10.10.3.31 port 62495 ssh2
+Dec 12 16:03:20 bastion-01 sshd[3251]: Accepted publickey for ops from 10.10.3.31 port 36578 ssh2: ED25519 SHA256:k3yF1ngerPr1nt
+Dec 12 17:01:08 bastion-01 sshd[3255]: Connection closed by 66.249.66.1 port 53633 [preauth]
+Dec 12 18:10:02 bastion-01 sshd[3256]: Connection closed by 66.249.66.1 port 58070 [preauth]
+Dec 12 22:12:51 bastion-01 sshd[3258]: Connection closed by 203.0.113.66 port 53083 [preauth]
+Dec 12 22:21:20 bastion-01 sshd[3260]: Connection closed by 10.10.6.61 port 59024 [preauth]

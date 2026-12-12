@@ -1,0 +1,1 @@
+Discussed upgrade window for db-01 and app-02.

@@ -1,0 +1,20 @@
+2026-05-31 06:46:26 [INFO] service=payments user=alice msg="order created" ms=1693
+2026-05-31 07:22:44 [INFO] service=orders user=alice msg="order created" ms=1125
+2026-05-31 09:59:01 [INFO] service=inventory user=carol msg="request completed" ms=392
+2026-05-31 13:40:33 [INFO] service=orders user=dinesh msg="email queued" ms=827
+2026-05-31 14:43:12 [INFO] service=auth user=dinesh msg="email queued" ms=2154
+2026-05-31 14:45:34 [WARN] service=payments user=dinesh msg="token near expiry" ms=1263
+2026-05-31 15:23:58 [INFO] service=inventory user=eve msg="email queued" ms=957
+2026-05-31 16:25:59 [INFO] service=notifier user=bob msg="user login ok" ms=228
+2026-05-31 17:21:20 [DEBUG] service=orders user=frank msg="payload parsed" ms=2169
+2026-05-31 18:41:51 [DEBUG] service=inventory user=carol msg="retry budget 3" ms=83
+2026-05-31 18:46:44 [INFO] service=inventory user=bob msg="email queued" ms=618
+2026-05-31 18:49:09 [DEBUG] service=notifier user=bob msg="retry budget 3" ms=999
+2026-05-31 19:32:44 [INFO] service=notifier user=alice msg="email queued" ms=1216
+2026-05-31 19:58:08 [INFO] service=inventory user=carol msg="email queued" ms=1272
+2026-05-31 19:59:41 [INFO] service=payments user=alice msg="user login ok" ms=2247
+2026-05-31 20:32:48 [INFO] service=orders user=bob msg="user login ok" ms=1501
+2026-05-31 20:43:42 [INFO] service=payments user=eve msg="cache refreshed" ms=759
+2026-05-31 20:44:16 [DEBUG] service=inventory user=dinesh msg="retry budget 3" ms=1195
+2026-05-31 22:17:48 [INFO] service=payments user=eve msg="user login ok" ms=303
+2026-05-31 22:52:18 [DEBUG] service=orders user=dinesh msg="retry budget 3" ms=2168

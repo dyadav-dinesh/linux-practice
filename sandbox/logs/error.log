@@ -1,0 +1,5 @@
+2026-12-12 02:14:00 nginx[812]: connect() failed (111: Connection refused) while connecting to upstream
+2026-12-12 02:15:00 nginx[812]: connect() failed (111: Connection refused) while connecting to upstream
+2026-12-12 09:41:00 nginx[812]: connect() failed (111: Connection refused) while connecting to upstream
+2026-12-12 13:03:00 nginx[812]: connect() failed (111: Connection refused) while connecting to upstream
+2026-12-12 18:27:00 nginx[812]: connect() failed (111: Connection refused) while connecting to upstream

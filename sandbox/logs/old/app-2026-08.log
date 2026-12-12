@@ -1,0 +1,20 @@
+2026-08-31 06:51:28 [ERROR] service=notifier user=dinesh msg="null customer id" ms=572
+2026-08-31 07:03:20 [ERROR] service=orders user=dinesh msg="payment declined by gateway" ms=1753
+2026-08-31 07:23:00 [ERROR] service=notifier user=frank msg="db connection refused" ms=1145
+2026-08-31 07:54:11 [DEBUG] service=auth user=dinesh msg="payload parsed" ms=412
+2026-08-31 08:09:38 [INFO] service=auth user=carol msg="request completed" ms=57
+2026-08-31 09:22:01 [INFO] service=payments user=dinesh msg="email queued" ms=433
+2026-08-31 09:25:17 [DEBUG] service=notifier user=frank msg="cache miss" ms=595
+2026-08-31 11:39:00 [WARN] service=orders user=frank msg="retrying upstream" ms=2176
+2026-08-31 12:29:08 [DEBUG] service=notifier user=alice msg="cache miss" ms=975
+2026-08-31 12:55:27 [DEBUG] service=auth user=frank msg="payload parsed" ms=2163
+2026-08-31 15:01:43 [INFO] service=auth user=bob msg="cache refreshed" ms=53
+2026-08-31 15:50:26 [INFO] service=notifier user=carol msg="order created" ms=498
+2026-08-31 15:57:38 [INFO] service=payments user=frank msg="order created" ms=607
+2026-08-31 16:57:00 [INFO] service=inventory user=bob msg="user login ok" ms=1175
+2026-08-31 17:05:55 [DEBUG] service=payments user=alice msg="payload parsed" ms=2212
+2026-08-31 17:26:17 [INFO] service=notifier user=frank msg="order created" ms=588
+2026-08-31 17:30:37 [INFO] service=notifier user=eve msg="email queued" ms=1799
+2026-08-31 20:43:21 [DEBUG] service=orders user=frank msg="retry budget 3" ms=2270
+2026-08-31 21:44:10 [INFO] service=payments user=bob msg="request completed" ms=615
+2026-08-31 22:28:00 [DEBUG] service=payments user=carol msg="cache miss" ms=869

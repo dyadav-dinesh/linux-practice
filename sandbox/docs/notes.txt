@@ -1,0 +1,26 @@
+Linux notes for the team
+
+The shell is the main tool of the system administrator. Learn the shell well and
+the rest of the system becomes easier to understand. Every server we run is a
+Linux server, and every Linux server has a shell.
+
+Files are everywhere in Linux. Logs are files, devices are files, and even the
+running processes show up as files under the proc file system. When a service
+fails, the first place to look is the log file for that service, then the
+system log.
+
+Pipes join small tools into big ones. The output of one tool becomes the input
+of the next tool, and the shell takes care of the plumbing. A good pipe reads
+like a sentence: take the log, keep the errors, count them, sort them.
+
+Permissions decide who can read, write and run a file. The owner, the group and
+everyone else each get their own set of permissions. Get the permissions wrong
+and the service fails, or worse, the wrong user can read the file.
+
+Before every upgrade, take a backup of the config and check the disk. After the
+upgrade, check the service and read the log. The log will tell you the truth
+about the upgrade long before the users do.
+
+Automate the boring work with a script, and send its output to a log. A script
+that runs the same way every time is better than a person who runs the steps
+from memory at two in the morning.
